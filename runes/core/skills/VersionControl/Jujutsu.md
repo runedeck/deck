@@ -46,7 +46,7 @@ CI re-runs the same pre-push checks as the backstop. Never weaken this to a post
 
 ## Parallel work uses workspaces, not git worktrees
 
-In a colocated repo, `git worktree add` mutates refs behind jj's back. Use `jj workspace add ../repo-<name>`, one workspace per agent, based on a stable commit (`trunk()` or a described change), never another session's live `@`. "Working copy is stale" is routine: `jj workspace update-stale` re-syncs. Finish with `jj workspace forget <name>`. Remove the directory separately.
+In a colocated repo, `git worktree add` mutates refs behind jj's back. Use `jj workspace add --colocate .workspaces/<task>` from the primary checkout, one workspace per task, as the UseTaskWorkspaces rule states. Base it on a stable commit (the default branch or a described change), never another session's live `@`. In a repository with no remote, `trunk()` is the root commit: pass the default bookmark with `-r` there. "Working copy is stale" is routine: `jj workspace update-stale` re-syncs. Finish with `jj workspace forget <task>`, which also removes the Git worktree record. Remove the directory separately.
 
 ## A change description is text, not a scratchpad
 
