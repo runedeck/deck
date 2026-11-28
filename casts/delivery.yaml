@@ -10,6 +10,7 @@ runes:
     - core/rules/UseTaskWorkspaces
     - core/rules/PreferTrash
     - core/rules/CaptureOnTouch
+    - core/rules/DeclareSecrets
     - development/skills/MergeTrain
     - development/skills/ForgeCycle
     - development/skills/AgentTeam
