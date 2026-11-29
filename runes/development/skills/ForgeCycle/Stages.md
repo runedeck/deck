@@ -9,9 +9,9 @@ The twelve stages of DECK-0008, in order. Each has one owner, one entry signal, 
 - **swarm**. Owner: AgentTeam when the tasks split into packages, else the session itself. Entry: a workspace and unchecked tasks. Exit: every package reports done or blocked.
 - **gates**. Owner: VersionControl through ContinuousIntegration, and AdversaryReview for prose and design. Entry: code or text changed. Exit: `rune validate`, tests, and lint green, and no open fatal hit.
 - **skim**. Owner: Storyboard. Entry: gates green. Exit: the owner confirmed the delta frame.
-- **lanes**. Owner: VersionControl for the push, the app for the draft, the owner's key for ready. Entry: owner confirmed. Exit: draft open, `rune sign open` run and touched, the controller's triage recorded.
-- **babysit**. Owner: MergeTrain. Entry: pull request ready. Exit: every blocker cleared or handed to the owner, the ledger terminal, `rune sign submit` run.
-- **approve**. Owner: the owner. Entry: a queue entry with its coverage state. Exit: `rune sign next` touched and merged, or closed.
+- **lanes**. Owner: VersionControl for the push, the app for the draft, the session for ready. Entry: owner confirmed. Exit: draft open, the controller's triage recorded, and the draft marked ready after a clean verdict.
+- **babysit**. Owner: MergeTrain. Entry: pull request ready. Exit: every blocker cleared or handed to the owner, the ledger terminal, every required check green.
+- **approve**. Owner: the owner. Entry: a merge-ready pull request with its coverage state. Exit: merged, or closed.
 - **extract**. Owner: LearnFrom. Entry: merged. Exit: a rule, a skill, or a lesson written, or "nothing to extract" recorded.
 - **recycle**. Owner: `rune install`. Entry: the extraction landed. Exit: the next pass loads it.
 

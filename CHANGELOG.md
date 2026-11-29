@@ -75,6 +75,7 @@ All notable changes to Rune Deck are documented here, following [Keep a Changelo
 
 ### Changed
 
+- Change RemoteWrites, BabysitPR, ForgeCycle, MergeTrain, and FullSend for a review without seals: the session marks its draft ready after a clean verdict, and the owner's key signs release tags only.
 - Sync the ceremony files to skeleton `d7c9bdf7` through `copier update`: Quality on push and merge queue, `scripts/trash`, `secretspec.toml` with the CI secrets and its hook, GPT display names.
 - Change BuildSkill's trigger-eval scripts and review page to a clean-room rewrite with tests, so the deck carries no copied skill-creator code.
 - Change the Dotfiles Scanner to read acknowledgements from `.auditignore.yaml` and to run the detector from a checked copy in the scratch directory (scanner-routines-from-deck).

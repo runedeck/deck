@@ -23,7 +23,7 @@ The owner who sends this prompt with full send does not expect to read your mess
 
 - When you need the owner, use the question tool. The tool notifies the owner. Prose does not.
 - When the session has no question tool, stop where you need the owner. Put the question alone in the first line of your last message.
-- Ask only what blocks the work: a secret, a hardware key touch, an account you have no access to, or a product decision. Decide everything else yourself. Record each such decision in the pull request body.
+- Ask only what blocks the work: a secret, a hardware key touch for a release, an account you have no access to, or a product decision. Decide everything else yourself. Record each such decision in the pull request body.
 - Keep each question complete on its own: the pull request URL, what changed, and what each option does.
 
 ### Remote writes
@@ -60,7 +60,7 @@ The owner who sends this prompt with full send does not expect to read your mess
 
 Ask one question through the question tool. Include the pull request URL, the head SHA, two sentences on what changed, the evidence, and your confidence with its reason. Ask even when you cannot run the merge yourself, so the owner's answer is one word.
 
-- High confidence: list the exact merge command and offer "Merge it" and "Leave it open". In a repository with the sealed review ceremony, take the merge-ready step in BabysitPR first and make the key touch the merge option.
+- High confidence: list the exact merge command and offer "Merge it" and "Leave it open". In a repository with the review ceremony, take the merge-ready step in BabysitPR first.
 - Not high: name what is unresolved and offer "Leave it open" and the one next action you recommend.
 
 On "Merge it", run exactly the listed command one time. Read the pull request state again and report the result in one line with the URL.

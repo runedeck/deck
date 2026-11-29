@@ -95,7 +95,7 @@ Repeat the review and fix cycle until all conditions are true:
 - No thread is open or disposed as `owner`.
 - The platform reports no merge conflict or branch-policy blocker.
 
-Then run `rune sign submit` for the head and report the queue entry, its coverage state, and its full URL to the owner. The owner seals with `rune sign next` and merges. Never merge.
+Then report the head, its coverage state, and the full pull request URL to the owner. The owner merges. Never merge.
 
 ## Verification
 
