@@ -63,6 +63,19 @@ UseEfficientCLI MUST prescribe the available file-reading capability without req
 - **THEN** the variant uses `<provider>/<exact-model-id>/SKILL.md`
 - **AND** the canonical identity remains unchanged
 
+### Requirement: Codex prose follows the selected model
+
+The portability check MUST compare the default Codex and Astra prose bundles and verify that the Claude instructions stay unchanged.
+
+#### Scenario: An author selects Astra for Codex prose
+
+- **WHEN** assembly selects `gpt-6.3-astra` for Codex
+- **THEN** the prose rule defaults to natural English and reserves STE for explicit requests and controlled procedures
+- **AND** the skill keeps its canonical name and description
+- **AND** other Codex models keep the base STE procedure
+- **AND** all Codex models keep progress notes in chat unless a maintained record is required or requested
+- **AND** the Claude rule and skill instructions stay unchanged
+
 ### Requirement: Skill implementation uses the repeatable artifact loop
 
 BuildSkill creation and validation MUST route through one implementation-loop companion.

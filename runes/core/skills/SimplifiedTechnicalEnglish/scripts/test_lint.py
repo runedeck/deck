@@ -216,7 +216,7 @@ class ConfigTests(unittest.TestCase):
     def test_score_version_and_filler_category(self):
         result = STE_LINT.lint("It is important to note that the test failed.")
 
-        self.assertEqual(result["score_version"], 6)
+        self.assertEqual(result["score_version"], 7)
         self.assertEqual(result["violations"]["filler_phrase"], 1)
         self.assertNotIn("modal_hedge", result["violations"])
 
@@ -292,6 +292,30 @@ Use this seamless interface.
 
         self.assertFalse(result["density_reliable"])
         self.assertEqual(result["density_note"], "Advisory: unterminated Markdown structure.")
+
+    def test_list_items_are_separate_paragraphs(self):
+        for marker in ("-", "*", "+", "1.", "2)"):
+            text = "\n".join(f"{marker} Check the file." for _ in range(7))
+            result = STE_LINT.lint(text)
+            self.assertEqual(result["sentences"], 7)
+            self.assertEqual(result["violations"]["long_paragraph(>6s)"], 0)
+
+    def test_wrapped_list_item_still_has_a_paragraph_limit(self):
+        text = "1. Read the log.\n   " + "Check the file. " * 6
+        self.assertEqual(STE_LINT.lint(text)["violations"]["long_paragraph(>6s)"], 1)
+
+    def test_lone_dash_reads_the_same_utf8_input_as_no_filename(self):
+        results = [
+            subprocess.run(
+                [sys.executable, str(SCRIPT), "--json", *args],
+                input="The café may have closed.",
+                encoding="utf-8",
+                check=True,
+                capture_output=True,
+            ).stdout
+            for args in ([], ["-"])
+        ]
+        self.assertEqual(json.loads(results[0]), json.loads(results[1]))
 
     def test_soft_wrapped_sentence_keeps_one_word_count(self):
         text = "This sentence has ten words across this first soft line\nand eleven more words across the second soft line today for reliable results."

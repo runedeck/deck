@@ -4,7 +4,7 @@ provenance:
   subject:
   - name: skills/SimplifiedTechnicalEnglish/scripts/lint.py
     digest:
-      sha256: 4f54b81538901ce1150787a5e7bb6aead870eb5d5be09b78434e59a7d3bce6fe
+      sha256: 172614e755ed2918cbd20c8aadb3e31ebf303226e18eb8a8342703ec5132a309
   predicate:
     buildDefinition:
       buildType: adopt/v1
