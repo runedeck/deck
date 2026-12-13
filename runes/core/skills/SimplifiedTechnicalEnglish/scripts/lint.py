@@ -7,10 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-# Score v6 skips verb-only banned words in noun position. It lints prose
-# inside Markdown fences, keeps other fenced content masked, protects
-# uncertainty, and reports short-text density as advisory.
-SCORE_VERSION = 6
+# Score v7 counts Markdown list items separately for the paragraph limit.
+SCORE_VERSION = 7
 DENSITY_RELIABLE_WORDS = 40
 DEFAULT_CONFIG = Path(__file__).resolve().parent.parent / "config" / "rules.json"
 CONFIG_KEYS = {
@@ -136,7 +134,8 @@ def strip_code(text):
     return "\n".join(masked), structure_reliable
 
 
-def sentences(text):
+def paragraphs(text):
+    """Keep continuation lines together, but start a new block at each item."""
     blocks = []
     current = []
     for line in text.split("\n"):
@@ -146,7 +145,8 @@ def sentences(text):
                 blocks.append(" ".join(current))
                 current = []
             continue
-        structural = bool(re.match(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)", line))
+        heading = bool(re.match(r"^#{1,6}\s+", sentence))
+        structural = heading or bool(re.match(r"^(?:[-*+]|\d+[.)])\s+", sentence))
         sentence = re.sub(r"^\s*#{1,6}\s*", "", sentence)
         sentence = re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", sentence)
         if not sentence:
@@ -155,13 +155,17 @@ def sentences(text):
             blocks.append(" ".join(current))
             current = []
         current.append(sentence)
-        if structural:
+        if heading:
             blocks.append(" ".join(current))
             current = []
     if current:
         blocks.append(" ".join(current))
+    return blocks
+
+
+def sentences(text):
     out = []
-    for block in blocks:
+    for block in paragraphs(text):
         protected = block
         for index, abbreviation in enumerate(ABBREVIATIONS):
             protected = re.sub(
@@ -309,9 +313,8 @@ def lint(text, strict=False, config=None, config_path=None, config_digest=None):
         text, config["marketing"]
     )
     violations["filler_phrase"], _ = count_ci(text, config["fillerPhrases"])
-    paragraphs = [part for part in re.split(r"\n\s*\n", text) if part.strip()]
     violations["long_paragraph(>6s)"] = sum(
-        1 for paragraph in paragraphs if len(sentences(paragraph)) > 6
+        1 for paragraph in paragraphs(text) if len(sentences(paragraph)) > 6
     )
     em_dash = text.count("—") + text.count("–")
     trains = noun_trains(text)
@@ -370,7 +373,7 @@ def parse_args(argv):
         metavar="ARGUMENTS",
         help="lint a readable draft path supplied as skill arguments",
     )
-    parser.add_argument("files", nargs="*", help="files or glob patterns; stdin if empty")
+    parser.add_argument("files", nargs="*", help="files or glob patterns; omit or pass - for stdin")
     return parser.parse_args(argv)
 
 
@@ -391,7 +394,7 @@ def main(argv=None):
             print(message)
             return 0
     worst = 0.0
-    if not args.files:
+    if not args.files or args.files == ["-"]:
         sys.stdin.reconfigure(encoding="utf-8")
         result = lint(
             sys.stdin.read(),

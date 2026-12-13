@@ -46,7 +46,7 @@ def content_paths(root):
         for path in root.rglob("*")
         if path.is_file()
         and ".provenance" not in path.relative_to(root).parts
-        and path.relative_to(root).parts[0] != "claude"
+        and path.relative_to(root).parts[0] not in {"claude", "codex"}
     }
 
 
@@ -191,6 +191,41 @@ class PortableSkillAssemblyTests(unittest.TestCase):
                 baseline = (self.source / "build" / provider / "skills" / name / "SKILL.md").read_text()
                 self.assertEqual(body(text), body(baseline))
 
+    def test_astra_prose_is_scoped_to_the_selected_model(self):
+        rule = "UseSimplifiedTechnicalEnglish.md"
+        skill = "skills/SimplifiedTechnicalEnglish/SKILL.md"
+        rules = ROOT / "runes/core/rules"
+        for layer in ("", "codex", "codex/gpt-6.3-astra"):
+            target = self.source / "rules" / layer / rule
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(rules / layer / rule, target)
+
+        def assemble(*args):
+            result = self.run_rune("assemble", *args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            rendered = {}
+            for provider in ("codex", "claude"):
+                root = self.source / "build" / provider
+                rendered[provider] = (root / "rules" / rule).read_text(), (root / skill).read_text()
+            return rendered
+
+        default = assemble()
+        selected = assemble("--model", "gpt-6.3-astra")
+        base = (rules / rule).read_text().strip()
+        markdown = body((rules / "codex" / rule).read_text())
+        self.assertEqual(default["claude"][0].strip(), base)
+        self.assertEqual(selected["claude"], default["claude"])
+        self.assertIn(base, default["codex"][0])
+        self.assertNotIn(base, selected["codex"][0])
+        self.assertIn("plain, natural English", selected["codex"][0])
+        for result in (default, selected):
+            self.assertEqual(result["codex"][0].count(markdown), 1)
+        original, astra = default["codex"][1], selected["codex"][1]
+        for key in ("name", "description"):
+            self.assertEqual(field(astra, key).strip('"'), field(original, key).strip('"'))
+        self.assertIn("Run the checker only for a lint request", body(astra))
+        self.assertNotIn("Run the checker only for a lint request", body(original))
+
     def test_both_providers_receive_every_shared_companion(self):
         result = self.run_rune("assemble")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -201,6 +236,7 @@ class PortableSkillAssemblyTests(unittest.TestCase):
                     bundle = self.source / "build" / provider / "skills" / name
                     self.assertEqual(content_paths(bundle), content_paths(source))
                     self.assertFalse((bundle / "claude").exists())
+                    self.assertFalse((bundle / "codex").exists())
                     for path in content_paths(source):
                         if path.parts[0] in {"scripts", "assets", "config"}:
                             self.assertEqual((bundle / path).read_bytes(), (source / path).read_bytes())
