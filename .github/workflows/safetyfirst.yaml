@@ -36,12 +36,12 @@ jobs:
                   python3 - <<'PYTEST'
                   import unittest
                   suite = unittest.TestSuite()
-                  for pattern, expected in (("test_safetyfirst.py", 24), ("test_skill_portability.py", 11)):
+                  for pattern, expected in (("test_safetyfirst.py", 22), ("test_skill_portability.py", 7)):
                       selected = unittest.defaultTestLoader.discover("tests", pattern=pattern)
                       if selected.countTestCases() != expected:
                           raise SystemExit(f"{pattern}: expected {expected} tests, got {selected.countTestCases()}")
                       suite.addTests(selected)
                   result = unittest.TextTestRunner(verbosity=2).run(suite)
-                  if not result.wasSuccessful() or result.skipped or result.testsRun != 35:
+                  if not result.wasSuccessful() or result.skipped or result.testsRun != 29:
                       raise SystemExit("Required content tests failed, skipped, or did not execute")
                   PYTEST

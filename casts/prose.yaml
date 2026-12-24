@@ -16,3 +16,4 @@ runes:
     - core/rules/NoItemCounts
     - core/rules/NoAgenticAttribution
     - core/rules/AsciiDiagrams
+    - core/rules/NoTautologicalTests
