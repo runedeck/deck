@@ -30,7 +30,7 @@ echo "== firefox from the Mozilla APT repository"
 install -d -m 0755 /etc/apt/keyrings
 wget -q https://packages.mozilla.org/apt/repo-signing-key.gpg -O "$mozilla_key"
 chmod 0644 "$mozilla_key"
-if ! gpg --homedir "$(mktemp -d)" -n -q --import --import-options import-show "$mozilla_key" | grep -q "$mozilla_fingerprint"; then
+if ! gpg --homedir "$(mktemp -d)" -n -q --import --import-options import-show "$mozilla_key" | grep "$mozilla_fingerprint" > /dev/null; then
     echo "Mozilla signing key fingerprint does not match $mozilla_fingerprint" >&2
     exit 1
 fi

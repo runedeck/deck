@@ -21,7 +21,7 @@ jobs:
               uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
               with:
                   repository: modrail/cli
-                  ref: 192644b154d4cd5206ad2ff122ac407bd445965d
+                  ref: 08ab61240bfa40ef4e4c637b18603d42317f490a
                   path: .validation-cli
                   persist-credentials: false
             - uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
@@ -36,12 +36,12 @@ jobs:
                   python3 - <<'PYTEST'
                   import unittest
                   suite = unittest.TestSuite()
-                  for pattern, expected in (("test_safetyfirst.py", 24), ("test_skill_portability.py", 9)):
+                  for pattern, expected in (("test_safetyfirst.py", 24), ("test_skill_portability.py", 10)):
                       selected = unittest.defaultTestLoader.discover("tests", pattern=pattern)
                       if selected.countTestCases() != expected:
                           raise SystemExit(f"{pattern}: expected {expected} tests, got {selected.countTestCases()}")
                       suite.addTests(selected)
                   result = unittest.TextTestRunner(verbosity=2).run(suite)
-                  if not result.wasSuccessful() or result.skipped or result.testsRun != 33:
+                  if not result.wasSuccessful() or result.skipped or result.testsRun != 34:
                       raise SystemExit("Required content tests failed, skipped, or did not execute")
                   PYTEST
