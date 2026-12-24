@@ -80,19 +80,20 @@ The portability check MUST compare the default Codex and Astra prose bundles and
 
 The portability check MUST verify that a rule variant for one Claude model enters the bundle only when assembly selects that model.
 It MUST verify that the Codex bundle never contains Claude text.
+It MUST verify that a Claude rule keeps the list of files that it applies to when the configuration keeps that list.
 
-#### Scenario: Assembly selects a Claude model with its own prose rule
+#### Scenario: Assembly selects a Claude model with its own rule
 
-- **WHEN** assembly selects a Claude model that has a prose variant
-- **THEN** the prose rule defaults to natural English and reserves STE for explicit requests
-- **AND** a Claude model without a variant keeps the base prose rule
+- **WHEN** assembly selects a Claude model that has its own version of a rule
+- **THEN** the Claude bundle contains that version
+- **AND** a Claude model without its own version keeps the base rule
+- **AND** a rule that exists for one model only stays out of every other bundle
 
-#### Scenario: Assembly builds the shell rules for Claude
+#### Scenario: Claude rule applies to some files only
 
-- **WHEN** assembly builds the Claude bundle for any model
-- **THEN** the command rule tells the model to write the output filter's prefix itself
-- **AND** the directory rule tells the model to give the directory in the command itself
-- **AND** the Codex bundle keeps the base rules
+- **WHEN** a rule for one Claude model names the files that it applies to
+- **THEN** the Claude bundle for that model contains the base text and that list of files
+- **AND** every other bundle contains the base text without the list
 
 ### Requirement: Skill implementation uses the repeatable artifact loop
 

@@ -227,22 +227,41 @@ class PortableSkillAssemblyTests(unittest.TestCase):
         self.assertNotIn("Run the checker only for a lint request", body(original))
 
     def test_claude_rules_reach_only_the_selected_model(self):
-        rules = ROOT / "runes/core/rules"
-        models = sorted(path for path in (rules / "claude").iterdir() if path.is_dir())
-        names = {path.name for path in (rules / "claude").rglob("*.md")}
-        self.assertTrue(names)
-        for layer in (rules, rules / "claude", rules / "codex", *models):
+        origin, rules = ROOT / "runes/core/rules", self.source / "rules"
+        # The fixture adds a model with its own rules, so the check covers each
+        # kind even when the deck has none: other text, a rule without a base,
+        # and a rule that only names the files it applies to.
+        fixture, other = "claude-with-variant", "claude-without-variant"
+        own = {
+            "OnePurpose.md": "---\nmode: replace\n---\n\nOther text for one model.\n",
+            "OnlyHere.md": "---\nmode: replace\n---\n\nA rule for one model.\n",
+            "SkillLayout.md": '---\nmode: append\npaths:\n    - "**/skills/**"\n---\n',
+        }
+        models = [path.name for path in (origin / "claude").glob("*") if path.is_dir()]
+        names = {*own, *(path.name for path in (origin / "claude").rglob("*.md"))}
+        for layer in ("", "claude", "codex", *(f"claude/{model}" for model in models)):
             for name in names:
-                if (layer / name).is_file():
-                    target = self.source / "rules" / layer.relative_to(rules) / name
+                if (origin / layer / name).is_file():
+                    target = rules / layer / name
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(layer / name, target)
-        # The fixture carries its own registry, so the check does not depend on
-        # the model list embedded in the candidate executable.
-        other = "claude-without-variant"
-        registry = {"claude": ["claude-opus-4-6", other, *(path.name for path in models)], "codex": ["gpt-5.5"]}
+                    shutil.copyfile(origin / layer / name, target)
+        (rules / "claude" / fixture).mkdir(parents=True)
+        for name, text in own.items():
+            (rules / "claude" / fixture / name).write_text(text)
+        models.append(fixture)
+        # The fixture carries its own registry and asks for the `paths` field,
+        # so the check does not depend on the defaults of the candidate executable.
+        registry = {"claude": ["claude-opus-4-6", other, *models], "codex": ["gpt-5.5"]}
         (self.source / "config").mkdir()
         (self.source / "config/models.yaml").write_text(json.dumps(registry))
+        config = self.source / "config.yaml"
+        enabled = "    claude:\n        enabled: true\n"
+        self.assertIn(enabled, config.read_text())
+        config.write_text(config.read_text().replace(enabled, enabled + "        keep_fields:\n            rules: [paths]\n"))
+
+        def read(path):
+            # A rule can exist for one model only. Other bundles then lack the file.
+            return path.read_text() if path.is_file() else ""
 
         def assemble(*args):
             result = self.run_rune("assemble", *args)
@@ -252,33 +271,28 @@ class PortableSkillAssemblyTests(unittest.TestCase):
                 for provider in ("claude", "codex")
             }
 
-        def read(path):
-            # A rule can exist for one model only. Other bundles then lack the file.
-            return path.read_text() if path.is_file() else ""
-
-        def check(rendered, variant):
-            text, base = variant.read_text(), read(rules / variant.name).strip()
-            self.assertIn(body(text), rendered[variant.name])
-            if base:
-                self.assertEqual(base in rendered[variant.name], field(text, "mode") != "replace")
+        def limits(text):
+            block = re.search(r"\A---\n(?:.*\n)*?paths:\n((?:[ \t]*- .*\n)+)", text)
+            return re.findall(r"- [\"']?(.*?)[\"']?$", block.group(1), re.MULTILINE) if block else []
 
         default = assemble()
         self.assertEqual(assemble("--model", other), default)
-        for variant in (rules / "claude").glob("*.md"):
-            check(default["claude"], variant)
-            # A variant with an empty body only limits when Claude loads the rule.
-            if body(variant.read_text()):
-                self.assertNotIn(body(variant.read_text()), default["codex"][variant.name])
         for model in models:
-            selected = assemble("--model", model.name)
+            selected = assemble("--model", model)
             self.assertEqual(selected["codex"], default["codex"])
             for name in names:
-                with self.subTest(model=model.name, rule=name):
-                    if (model / name).is_file():
-                        check(selected["claude"], model / name)
-                        self.assertNotIn(body((model / name).read_text()), default["claude"][name])
-                    else:
-                        self.assertEqual(selected["claude"][name], default["claude"][name])
+                with self.subTest(model=model, rule=name):
+                    variant, rendered = rules / "claude" / model / name, selected["claude"][name]
+                    if not variant.is_file():
+                        self.assertEqual(rendered, default["claude"][name])
+                        continue
+                    text, base = variant.read_text(), read(rules / name).strip()
+                    self.assertTrue(body(text) or limits(text))
+                    self.assertIn(body(text), rendered)
+                    self.assertEqual(limits(rendered), limits(text))
+                    self.assertNotEqual(rendered, default["claude"][name])
+                    if base:
+                        self.assertEqual(base in rendered, field(text, "mode") != "replace")
 
     def test_both_providers_receive_every_shared_companion(self):
         result = self.run_rune("assemble")

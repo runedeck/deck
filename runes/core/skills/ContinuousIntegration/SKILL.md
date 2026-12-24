@@ -64,15 +64,14 @@ Anything short of all four is not complete. Report it as a finding with the rece
 
 Write one log per stage, named for the candidate, and end it with the check's own exit line:
 
-```sh
+```bash
 log="${TMPDIR:-/tmp}/<id>-commit.log"
 set -o pipefail
-code=0
-REQUIRE_GATES=1 make validate 2>&1 | tee "$log" || code=$?
-echo "exit=$code" | tee -a "$log"
+REQUIRE_GATES=1 make validate 2>&1 | tee "$log"
+echo "exit=$?" | tee -a "$log"
 ```
 
-`tee` writes the log, because a command guard can refuse a `>` redirect when it cannot read the destination from the command text. `pipefail` keeps the exit status of the check instead of the status of `tee`. The variable is not named `status`, because zsh reserves that name.
+Send these lines as one call, because a later call can lose `log` and `pipefail`. `tee` writes the log, because a command guard can refuse a `>` redirect when it cannot read the destination from the command text. `pipefail` keeps the exit status of the check instead of the status of `tee`.
 
 Beside the exit line, record what judged the tree, so a later reader can tell whether a pass still means anything:
 

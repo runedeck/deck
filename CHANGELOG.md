@@ -75,7 +75,6 @@ All notable changes to Rune Deck are documented here, following [Keep a Changelo
 
 ### Changed
 
-- Change the Claude rules for shell calls: write the `rtk` prefix, give the directory in the command, and send one command per call. Five rules about writing runes load only for matching files.
 - Change RemoteWrites, BabysitPR, ForgeCycle, MergeTrain, and FullSend for a review without seals: the session marks its draft ready after a clean verdict, and the owner's key signs release tags only.
 - Sync the ceremony files to skeleton `2c8fb6c0` through `copier update`: no `owner-seal` check, no signature check on a direct push to `main`, and fixtures out of the prose hooks.
 - Sync the ceremony files to skeleton `d7c9bdf7` through `copier update`: Quality on push and merge queue, `scripts/trash`, `secretspec.toml` with the CI secrets and its hook, GPT display names.
@@ -115,7 +114,7 @@ All notable changes to Rune Deck are documented here, following [Keep a Changelo
 
 ### Fixed
 
-- Fix core skill steps that fail as written: the ContinuousIntegration log recipe, the lint step for supplied text, a contradiction in RTK, and names of missing skills.
+- Fix core skill steps that fail as written: the ContinuousIntegration log recipe, the lint step for supplied text, a pull request step in IntakeIdea, and names of missing skills.
 - Fix the fallback term checker to report an italic or a bold term that the file links elsewhere. Only a run-in label such as `**Change ceremony.**` stays plain.
 - Fix the ReviewChange term links to point at the glossary pages by repository URL, so the bundle passes the source-layer check and the links survive deployment (skill-term-links-survive-deployment).
 - Fix VersionControl's directory advice: `gh -R` and `glab -R` take a remote `OWNER/REPO`, so a local directory needs its own `cd` call (runes-carry-eval-records).

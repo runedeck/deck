@@ -43,8 +43,6 @@ cd repo && rtk git status
 
 Use the same rule for `export`, `source`, `set`, `if`, `for`, assignments, redirections, and control operators.
 
-In Claude Code, write `rtk git -C repo status` instead of `cd repo && rtk git status`. The shell guard asks you to split the joined form.
-
 ### Select an RTK command
 
 Use normal external-command syntax after the `rtk` prefix. RTK passes an unknown external command through unchanged.
@@ -73,7 +71,7 @@ printf '%s' "$body" | rtk proxy gh pr edit <number> --body-file -
 
 Read [CommandReference.md](CommandReference.md#harness-integrations) when a harness must add RTK automatically.
 
-Do not add manual prefixes where an active hook already rewrites eligible external commands. Claude Code is the exception. Its auto mode refuses a command that a hook changed after the review, so write the prefix yourself there.
+Do not add manual prefixes where an active hook already rewrites eligible external commands.
 
 ## Verification
 

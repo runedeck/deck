@@ -1,5 +1,0 @@
----
-mode: append
-paths:
-    - "**/skills/**"
----
