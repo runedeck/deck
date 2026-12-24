@@ -6,6 +6,7 @@ All notable changes to Rune Deck are documented here, following [Keep a Changelo
 
 ### Added
 
+- Add rules for Opus 5.6: plain English by default, STE on request, and its own CaptureOnTouch, Deslop, PlainSpokenLanguage, and ReportFailures rules.
 - Add the UseTaskWorkspaces rule in core: each task in a jj repository gets a colocated workspace under `.workspaces/`, and VersionControl names the same command.
 - Add the `provisioning` module shell: `PROVISION_ROOT` defaults, the `all` cast leaves it out, no executable file in it, and a two-model comparison record per rune (provisioning-joins-the-deck).
 - Add the BrowserbaseToolkit skill in development: read a blocked page through a Browserbase cloud browser as clean markdown (automate-cloud-browsers-browserbase).
