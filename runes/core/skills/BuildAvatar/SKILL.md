@@ -1,6 +1,6 @@
 ---
 name: BuildAvatar
-description: "Interview the user, build one canonical AGENTS.md identity file, and propagate it to every harness and provider memory system. USE WHEN build avatar, create AGENTS.md, identity interview, who am I for agents, set up AI memory, sync my profile to claude/codex/gemini/opencode, import memory to a provider, refresh my avatar. NOT FOR project-level CLAUDE.md files (init), session learnings (LearnFrom), or authoring agents (BuildAgent)."
+description: "Interview the user, build one canonical AGENTS.md identity file, and propagate it to every harness and provider memory system. USE WHEN build avatar, create AGENTS.md, identity interview, who am I for agents, set up AI memory, sync my profile to claude/codex/gemini/opencode, import memory to a provider, refresh my avatar. NOT FOR project-level CLAUDE.md files (init), session learnings, or authoring agents (DraftArtifact)."
 metadata:
     version: 0.1.0
     inspiration: https://github.com/N4M3Z/forge-avatar

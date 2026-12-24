@@ -1,6 +1,6 @@
 ---
 name: SafetyFirst
-description: "Work with command guards, never around them: prefer safe command forms, plan for guard intervention, and hand off what a guard rightly blocks. USE WHEN a command was blocked, a safety hook fired, dcg blocked a command, permission denied by a classifier, planning a destructive operation (reset, force-push, rm, restore, truncate), or a sandbox denial interrupts work. NOT FOR security review of code (GuardRails), sandbox or permission configuration (update-config), or debugging a broken hook."
+description: "Work with command guards, never around them: prefer safe command forms, plan for guard intervention, and hand off what a guard rightly blocks. USE WHEN a command was blocked, a safety hook fired, dcg blocked a command, permission denied by a classifier, planning a destructive operation (reset, force-push, rm, restore, truncate), or a sandbox denial interrupts work. NOT FOR security review of code, sandbox or permission configuration (update-config), or debugging a broken hook."
 metadata:
     version: 0.2.0
 ---

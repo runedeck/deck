@@ -71,7 +71,7 @@ printf '%s' "$body" | rtk proxy gh pr edit <number> --body-file -
 
 Read [CommandReference.md](CommandReference.md#harness-integrations) when a harness must add RTK automatically.
 
-Do not add manual prefixes where an active hook already rewrites eligible external commands.
+Do not add manual prefixes where an active hook already rewrites eligible external commands. Claude Code is the exception. Its auto mode refuses a command that a hook changed after the review, so write the prefix yourself there.
 
 ## Verification
 

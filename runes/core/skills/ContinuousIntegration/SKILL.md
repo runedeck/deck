@@ -66,10 +66,13 @@ Write one log per stage, named for the candidate, and end it with the check's ow
 
 ```sh
 log="${TMPDIR:-/tmp}/<id>-commit.log"
-status=0
-REQUIRE_GATES=1 make validate > "$log" 2>&1 || status=$?
-echo "exit=$status" >> "$log"
+set -o pipefail
+code=0
+REQUIRE_GATES=1 make validate 2>&1 | tee "$log" || code=$?
+echo "exit=$code" | tee -a "$log"
 ```
+
+`tee` writes the log, because a command guard can refuse a `>` redirect when it cannot read the destination from the command text. `pipefail` keeps the exit status of the check instead of the status of `tee`. The variable is not named `status`, because zsh reserves that name.
 
 Beside the exit line, record what judged the tree, so a later reader can tell whether a pass still means anything:
 

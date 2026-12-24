@@ -4,7 +4,7 @@ provenance:
   subject:
   - name: skills/SafetyFirst/SKILL.md
     digest:
-      sha256: 2e2cd54ac3650481db36e817c8e7a987a1092e09bd060effb86fa6d826d07e70
+      sha256: f810a2e284d2f9714850a5e07938d5b6d8cb86b7683a4a98d5660e887e0ba607
   predicate:
     buildDefinition:
       buildType: adopt/v1
