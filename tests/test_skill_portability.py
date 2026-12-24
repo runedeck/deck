@@ -226,6 +226,60 @@ class PortableSkillAssemblyTests(unittest.TestCase):
         self.assertIn("Run the checker only for a lint request", body(astra))
         self.assertNotIn("Run the checker only for a lint request", body(original))
 
+    def test_claude_rules_reach_only_the_selected_model(self):
+        rules = ROOT / "runes/core/rules"
+        models = sorted(path for path in (rules / "claude").iterdir() if path.is_dir())
+        names = {path.name for path in (rules / "claude").rglob("*.md")}
+        self.assertTrue(names)
+        for layer in (rules, rules / "claude", rules / "codex", *models):
+            for name in names:
+                if (layer / name).is_file():
+                    target = self.source / "rules" / layer.relative_to(rules) / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(layer / name, target)
+        # The fixture carries its own registry, so the check does not depend on
+        # the model list embedded in the candidate executable.
+        other = "claude-without-variant"
+        registry = {"claude": ["claude-opus-4-6", other, *(path.name for path in models)], "codex": ["gpt-5.5"]}
+        (self.source / "config").mkdir()
+        (self.source / "config/models.yaml").write_text(json.dumps(registry))
+
+        def assemble(*args):
+            result = self.run_rune("assemble", *args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return {
+                provider: {name: read(self.source / "build" / provider / "rules" / name) for name in names}
+                for provider in ("claude", "codex")
+            }
+
+        def read(path):
+            # A rule can exist for one model only. Other bundles then lack the file.
+            return path.read_text() if path.is_file() else ""
+
+        def check(rendered, variant):
+            text, base = variant.read_text(), read(rules / variant.name).strip()
+            self.assertIn(body(text), rendered[variant.name])
+            if base:
+                self.assertEqual(base in rendered[variant.name], field(text, "mode") != "replace")
+
+        default = assemble()
+        self.assertEqual(assemble("--model", other), default)
+        for variant in (rules / "claude").glob("*.md"):
+            check(default["claude"], variant)
+            # A variant with an empty body only limits when Claude loads the rule.
+            if body(variant.read_text()):
+                self.assertNotIn(body(variant.read_text()), default["codex"][variant.name])
+        for model in models:
+            selected = assemble("--model", model.name)
+            self.assertEqual(selected["codex"], default["codex"])
+            for name in names:
+                with self.subTest(model=model.name, rule=name):
+                    if (model / name).is_file():
+                        check(selected["claude"], model / name)
+                        self.assertNotIn(body((model / name).read_text()), default["claude"][name])
+                    else:
+                        self.assertEqual(selected["claude"][name], default["claude"][name])
+
     def test_both_providers_receive_every_shared_companion(self):
         result = self.run_rune("assemble")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

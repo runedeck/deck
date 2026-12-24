@@ -4,7 +4,7 @@ provenance:
   subject:
   - name: skills/RTK/SKILL.md
     digest:
-      sha256: 2e58774546ded03a08308f4143ff90d345f791c539b47533f7bd38fd26baf169
+      sha256: 526245a8e2a6ad175d70547298e2e750f1ac72255d636c953f089258f910e325
   predicate:
     buildDefinition:
       buildType: adopt/v1

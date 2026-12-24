@@ -76,6 +76,24 @@ The portability check MUST compare the default Codex and Astra prose bundles and
 - **AND** all Codex models keep progress notes in chat unless a maintained record is required or requested
 - **AND** the Claude rule and skill instructions stay unchanged
 
+### Requirement: Claude rules follow the selected model
+
+The portability check MUST verify that a rule variant for one Claude model enters the bundle only when assembly selects that model.
+It MUST verify that the Codex bundle never contains Claude text.
+
+#### Scenario: Assembly selects a Claude model with its own prose rule
+
+- **WHEN** assembly selects a Claude model that has a prose variant
+- **THEN** the prose rule defaults to natural English and reserves STE for explicit requests
+- **AND** a Claude model without a variant keeps the base prose rule
+
+#### Scenario: Assembly builds the shell rules for Claude
+
+- **WHEN** assembly builds the Claude bundle for any model
+- **THEN** the command rule tells the model to write the output filter's prefix itself
+- **AND** the directory rule tells the model to give the directory in the command itself
+- **AND** the Codex bundle keeps the base rules
+
 ### Requirement: Skill implementation uses the repeatable artifact loop
 
 BuildSkill creation and validation MUST route through one implementation-loop companion.

@@ -43,6 +43,8 @@ cd repo && rtk git status
 
 Use the same rule for `export`, `source`, `set`, `if`, `for`, assignments, redirections, and control operators.
 
+In Claude Code, write `rtk git -C repo status` instead of `cd repo && rtk git status`. The shell guard asks you to split the joined form.
+
 ### Select an RTK command
 
 Use normal external-command syntax after the `rtk` prefix. RTK passes an unknown external command through unchanged.
