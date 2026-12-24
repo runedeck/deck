@@ -63,9 +63,16 @@ UseEfficientCLI MUST prescribe the available file-reading capability without req
 - **THEN** the variant uses `<provider>/<exact-model-id>/SKILL.md`
 - **AND** the canonical identity remains unchanged
 
-### Requirement: Codex prose follows the selected model
+### Requirement: Codex rules follow the selected model
 
-The portability check MUST compare the default Codex and Astra prose bundles and verify that the Claude instructions stay unchanged.
+The portability check MUST compare the default Codex and Astra core rules and prose skill and verify that the Claude instructions stay unchanged.
+
+#### Scenario: An author selects Astra for core rules
+
+- **WHEN** an author assembles core rules for `gpt-6.3-astra`
+- **THEN** each selected replacement reaches Codex in place of its shared rule
+- **AND** selecting no model or a different Codex model keeps the shared behavior
+- **AND** the selection leaves Claude instructions unchanged
 
 #### Scenario: An author selects Astra for Codex prose
 

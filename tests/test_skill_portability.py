@@ -191,14 +191,11 @@ class PortableSkillAssemblyTests(unittest.TestCase):
                 baseline = (self.source / "build" / provider / "skills" / name / "SKILL.md").read_text()
                 self.assertEqual(body(text), body(baseline))
 
-    def test_astra_prose_is_scoped_to_the_selected_model(self):
-        rule = "UseSimplifiedTechnicalEnglish.md"
-        skill = "skills/SimplifiedTechnicalEnglish/SKILL.md"
+    def test_astra_rules_and_skill_are_scoped_to_the_selected_model(self):
+        model = "gpt-6.3-astra"
         rules = ROOT / "runes/core/rules"
-        for layer in ("", "codex", "codex/gpt-6.3-astra"):
-            target = self.source / "rules" / layer / rule
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(rules / layer / rule, target)
+        variants = rules / "codex" / model
+        shutil.copytree(rules, self.source / "rules", ignore=shutil.ignore_patterns(model))
 
         def assemble(*args):
             result = self.run_rune("assemble", *args)
@@ -206,21 +203,33 @@ class PortableSkillAssemblyTests(unittest.TestCase):
             rendered = {}
             for provider in ("codex", "claude"):
                 root = self.source / "build" / provider
-                rendered[provider] = (root / "rules" / rule).read_text(), (root / skill).read_text()
+                rendered[provider] = {
+                    path.name: path.read_text().strip() for path in (root / "rules").glob("*.md")
+                }
+                rendered[provider]["skill"] = (root / "skills/SimplifiedTechnicalEnglish/SKILL.md").read_text()
             return rendered
 
         default = assemble()
-        selected = assemble("--model", "gpt-6.3-astra")
-        base = (rules / rule).read_text().strip()
-        markdown = body((rules / "codex" / rule).read_text())
-        self.assertEqual(default["claude"][0].strip(), base)
+        shutil.copytree(variants, self.source / "rules/codex" / model)
+        self.assertEqual(assemble(), default)
+        self.assertEqual(assemble("--model", "gpt-5.5"), default)
+        selected = assemble("--model", model)
         self.assertEqual(selected["claude"], default["claude"])
-        self.assertIn(base, default["codex"][0])
-        self.assertNotIn(base, selected["codex"][0])
-        self.assertIn("plain, natural English", selected["codex"][0])
+        for variant in sorted(variants.glob("*.md")):
+            with self.subTest(rule=variant.name):
+                expected = body(variant.read_text())
+                self.assertEqual(selected["codex"][variant.name], expected)
+                self.assertNotIn(expected, default["codex"][variant.name])
+                self.assertTrue(default["codex"][variant.name])
+
+        rule = "UseSimplifiedTechnicalEnglish.md"
+        markdown = body((rules / "codex" / rule).read_text())
+        self.assertEqual(default["claude"][rule], (rules / rule).read_text().strip())
+        self.assertIn((rules / rule).read_text().strip(), default["codex"][rule])
+        self.assertIn("plain, natural English", selected["codex"][rule])
         for result in (default, selected):
-            self.assertEqual(result["codex"][0].count(markdown), 1)
-        original, astra = default["codex"][1], selected["codex"][1]
+            self.assertEqual(result["codex"][rule].count(markdown), 1)
+        original, astra = default["codex"]["skill"], selected["codex"]["skill"]
         for key in ("name", "description"):
             self.assertEqual(field(astra, key).strip('"'), field(original, key).strip('"'))
         self.assertIn("Run the checker only for a lint request", body(astra))
