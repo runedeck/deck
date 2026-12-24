@@ -1,6 +1,6 @@
 ---
 name: IntakeIdea
-description: Turn a raw idea into a challenged, scaffolded spec change. USE WHEN intake an idea, capture a thought, voice transcript to spec, sketch to proposal, new idea for the stack, propose from a prompt, or triage a feature thought. NOT FOR implementing an existing change (use the change's tasks), session retrospectives (LearnFrom), or adopting third-party artifacts (AdoptArtifact).
+description: Turn a raw idea into a challenged, scaffolded spec change. USE WHEN intake an idea, capture a thought, voice transcript to spec, sketch to proposal, new idea for the stack, propose from a prompt, or triage a feature thought. NOT FOR implementing an existing change (use the change's tasks), session retrospectives, or adopting third-party artifacts (AdoptArtifact).
 ---
 
 # IntakeIdea
@@ -61,7 +61,7 @@ Before the change counts as proposed, hand the delta specification to the owner 
 2. Commit with the proper model identity through the VersionControl flow.
 3. Use the gated `jj push` in a Jujutsu-colocated repository.
 4. Use the normal Git commit and push flow in a Git-only repository.
-5. Open the pull request with the ceremony labels.
+5. Let the app open the draft pull request. Ask the owner before any other write on it, as the RemoteWrites rule says.
 6. Report the outcome in one line: the outcome class, the change id or the pointer to existing work, and the pull request link when one exists.
 
 ## Verification

@@ -1,6 +1,6 @@
 ---
 name: AdoptArtifact
-description: "Adopt an upstream skill, agent, or rule through a review state machine. USE WHEN adopting a skill, adopting an agent, adopting a rule, importing an upstream artifact, bringing in a community skill, or reviewing every imported block before it lands. NOT FOR authoring a new rune with BuildSkill, BuildAgent, BuildRule, or BuildHook, or capturing session learnings with LearnFrom."
+description: "Adopt an upstream skill, agent, or rule through a review state machine. USE WHEN adopting a skill, adopting an agent, adopting a rule, importing an upstream artifact, bringing in a community skill, or reviewing every imported block before it lands. NOT FOR authoring a new rune (BuildSkill, DraftArtifact) or capturing session learnings."
 metadata:
     version: 0.5.0
 ---
