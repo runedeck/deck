@@ -1,6 +1,6 @@
 name: Review Cursor
 
-# Thin caller: the cursor summon lives in runedeck/seer. pull_request_target,
+# Thin caller: the cursor summon lives in modrail/seer. pull_request_target,
 # deliberately: the lane is API-only and checks out nothing, and fork pull
 # requests need the base-context secrets. Never add a head checkout here or
 # in the body.
@@ -29,7 +29,7 @@ jobs:
     summon:
         # skip:cursor is the owner override: the lane never runs under it.
         if: github.event.pull_request.draft == false && !contains(github.event.pull_request.labels.*.name, 'skip:cursor') && ((github.event.action == 'labeled' && github.event.label.name == 'review:cursor') || (github.event.action == 'ready_for_review' && contains(github.event.pull_request.labels.*.name, 'review:cursor')))
-        uses: runedeck/seer/.github/workflows/review-cursor.yaml@main
+        uses: modrail/seer/.github/workflows/review-cursor.yaml@main
         secrets:
             # The body consumes the label with an app token, then posts the
             # summon with the owner-minted token because Cursor ignores
