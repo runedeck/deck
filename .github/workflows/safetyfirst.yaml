@@ -20,7 +20,7 @@ jobs:
             - name: Check out the architecture dependency
               uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
               with:
-                  repository: runedeck/cli
+                  repository: modrail/cli
                   ref: 08ab61240bfa40ef4e4c637b18603d42317f490a
                   path: .validation-cli
                   persist-credentials: false
