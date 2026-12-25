@@ -95,7 +95,7 @@ Repeat the review and fix cycle until all conditions are true:
 - No thread is open or disposed as `owner`.
 - The platform reports no merge conflict or branch-policy blocker.
 
-Then report the head, its coverage state, and the full pull request URL to the owner. The owner merges. Never merge.
+Then report the head, its coverage state, and the full pull request URL to the owner. The owner merges. Never merge, unless the RemoteWrites rule puts the whole change in a class that needs no yes from the owner.
 
 ## Verification
 

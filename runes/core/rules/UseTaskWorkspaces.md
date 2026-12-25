@@ -9,6 +9,6 @@ The primary checkout stays on the default branch, because other sessions and too
 
 Never run `git worktree add` in a jj repository. Git then changes references behind jj's back. T3 Code and Codex make only Git worktrees. Do not use their worktree mode in a jj repository. Start the session in the primary checkout, then make the workspace. If a tool already made a Git worktree for the session, tell the owner before you change a file.
 
-When the owner merges or abandons the task, run `jj workspace forget <task>`. Then move the directory to the trash and keep the bookmark.
+After the merge of the task, or when the owner abandons it, run `jj workspace forget <task>`. Then move the directory to the trash and keep the bookmark.
 
 A small fix that the owner directs straight to the default branch does not need a workspace.

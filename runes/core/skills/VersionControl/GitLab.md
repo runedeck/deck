@@ -79,7 +79,7 @@ glab api projects/:id/repository/files/.gitlab%2FCODEOWNERS?ref=main
 
 ## GitLab MR Operations
 
-Read-only by default. Confirm with the user before merging, approving, or closing.
+Read-only by default. Confirm with the user before merging, approving, or closing. The RemoteWrites rule names the merges that need no confirmation.
 
 ```sh
 glab mr list [--assignee X] [--label Y] [--state opened|merged|closed] [-R group/project]
