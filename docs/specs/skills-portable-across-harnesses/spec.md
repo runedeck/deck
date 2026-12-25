@@ -114,3 +114,15 @@ It MUST keep missing native evidence and approval status separate from local che
 - **WHEN** the required receipt is absent, stale, or bound to another candidate
 - **THEN** the author cannot declare the implementation verified
 - **AND** the procedure repeats the required checks against the current candidate
+
+### Requirement: The portability check tests behavior
+
+The portability check MUST run the assembler, the validator, or a helper, and compare the result with the source files.
+It MUST NOT assert that a source file contains a given sentence.
+It MUST NOT hold a digest of a source file.
+
+#### Scenario: Author rewords a rule
+
+- **WHEN** an author changes the wording of a rule or a skill and keeps its behavior
+- **THEN** the portability check passes without an edit of a test
+- **AND** a change that breaks assembly or validation still fails the check
