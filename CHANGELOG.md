@@ -6,6 +6,7 @@ All notable changes to Rune Deck are documented here, following [Keep a Changelo
 
 ### Added
 
+- Add the NoTautologicalTests rule in core, selected from the `prose` cast: write a test only when a defect in the behavior can make it fail.
 - Add writing rules for Opus 5.6: plain English by default, STE on request, and its own CaptureOnTouch, Deslop, PlainSpokenLanguage, PlainSpokenSpecifications, and ReportFailures rules.
 - Add shell rules for Opus 5.6: write the `rtk` prefix, give the directory in the command, and send one command per call.
 - Add the UseTaskWorkspaces rule in core: each task in a jj repository gets a colocated workspace under `.workspaces/`, and VersionControl names the same command.

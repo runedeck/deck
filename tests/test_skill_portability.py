@@ -23,11 +23,7 @@ NAMES = (
     "BuildSkill",
     "SimplifiedTechnicalEnglish",
 )
-CLAUDE_SCOPES = {
-    "AdoptArtifact": "Bash(rune *), Bash(git add *), Bash(git status *), Bash(git diff *), Bash(rm *), Read, Edit, Write, Grep, Glob",
-    "BenchArtifact": "Bash(python3 *), Bash(mkdir *), Bash(cp *), Read, Write, Edit, Grep, Glob, Agent",
-    "SimplifiedTechnicalEnglish": "Bash(python3 *), Bash(git diff *), Read, Write, Edit, Grep, Glob",
-}
+CLAUDE_SCOPED = ("AdoptArtifact", "BenchArtifact", "SimplifiedTechnicalEnglish")
 
 
 def body(text):
@@ -51,57 +47,6 @@ def content_paths(root):
 
 
 class PortableSkillContentTests(unittest.TestCase):
-    def test_create_and_validate_route_to_the_bounded_loop_companion(self):
-        skill = SKILLS / "BuildSkill"
-        for name in ("SKILL.md", "CreateWorkflow.md", "ValidateWorkflow.md"):
-            text = (skill / name).read_text()
-            self.assertIn("[ImplementationLoop.md](ImplementationLoop.md)", text)
-        loop = (skill / "ImplementationLoop.md").read_text()
-        self.assertIn("cli/blob/main/docs/artifact-implementation-loop.md", loop)
-        self.assertLess(len(loop.splitlines()), 150)
-        self.assertLess(len(body((skill / "SKILL.md").read_text()).splitlines()), 100)
-
-    def test_authoring_rules_use_the_same_variant_paths(self):
-        rules = ROOT / "runes/core/rules"
-        for name in ("ArtifactLength", "SkillLayout"):
-            with self.subTest(rule=name):
-                text = (rules / f"{name}.md").read_text()
-                self.assertIn("<provider>/<exact-model-id>/SKILL.md", text)
-                self.assertIn("configured model registry", text)
-        layout = (rules / "SkillLayout.md").read_text()
-        self.assertIn("<provider>/SKILL.md", layout)
-        self.assertIn("not separate canonical skills", layout)
-        self.assertIn("explicit body mode", layout)
-        efficient = (rules / "UseEfficientCLI.md").read_text()
-        self.assertIn("available file-reading tool", efficient)
-        self.assertIn("bounded shell read", efficient)
-        self.assertNotIn("harness Read tool", efficient)
-
-    def test_existing_claude_scopes_are_preserved_in_metadata_only_variants(self):
-        for name, expected in CLAUDE_SCOPES.items():
-            with self.subTest(skill=name):
-                canonical = (SKILLS / name / "SKILL.md").read_text()
-                variant = (SKILLS / name / "claude/SKILL.md").read_text()
-                self.assertIsNone(field(canonical, "allowed-tools"))
-                self.assertEqual(field(variant, "allowed-tools"), expected)
-                self.assertEqual(field(variant, "mode"), "append")
-                self.assertEqual(body(variant), "")
-
-    def test_interview_bank_preserves_all_eight_sections_and_depth(self):
-        text = (SKILLS / "BuildAvatar/Interview.md").read_text()
-        sections = re.findall(r"^### (\d+)\. (.+)$", text, re.MULTILINE)
-        self.assertEqual([number for number, _ in sections], list("12345678"))
-        questions = text.split("## Rounds\n", 1)[1].split("## After the rounds", 1)[0]
-        count = len(re.findall(r"^- ", questions, re.MULTILINE))
-        self.assertGreaterEqual(count, 20)
-        self.assertLessEqual(count, 30)
-        for path in ("BuildAvatar/SKILL.md", "BuildAvatar/Interview.md"):
-            instructions = (SKILLS / path).read_text()
-            self.assertIn("20 to 30 questions", instructions)
-            self.assertIn("one question in each message", instructions)
-            self.assertNotIn("four questions", instructions)
-            self.assertNotIn("five to eight", instructions)
-
     def test_all_existing_source_subject_digests_match_their_content(self):
         for name in NAMES:
             for sidecar in (SKILLS / name).rglob(".provenance/*.yaml"):
@@ -170,7 +115,9 @@ class PortableSkillAssemblyTests(unittest.TestCase):
         result = self.run_rune("assemble")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         rendered = {}
-        for name, expected in CLAUDE_SCOPES.items():
+        for name in CLAUDE_SCOPED:
+            expected = field((SKILLS / name / "claude/SKILL.md").read_text(), "allowed-tools")
+            self.assertTrue(expected, name)
             for provider in ("claude", "codex"):
                 with self.subTest(skill=name, provider=provider):
                     text = (self.source / "build" / provider / "skills" / name / "SKILL.md").read_text()
@@ -182,7 +129,7 @@ class PortableSkillAssemblyTests(unittest.TestCase):
             field(claude_adopt, "argument-hint"),
             field((SKILLS / "AdoptArtifact/claude/SKILL.md").read_text(), "argument-hint"),
         )
-        for name in CLAUDE_SCOPES:
+        for name in CLAUDE_SCOPED:
             (self.source / "skills" / name / "claude/SKILL.md").unlink()
         result = self.run_rune("assemble")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -226,14 +173,15 @@ class PortableSkillAssemblyTests(unittest.TestCase):
         markdown = body((rules / "codex" / rule).read_text())
         self.assertEqual(default["claude"][rule], (rules / rule).read_text().strip())
         self.assertIn((rules / rule).read_text().strip(), default["codex"][rule])
-        self.assertIn("plain, natural English", selected["codex"][rule])
         for result in (default, selected):
             self.assertEqual(result["codex"][rule].count(markdown), 1)
         original, astra = default["codex"]["skill"], selected["codex"]["skill"]
         for key in ("name", "description"):
             self.assertEqual(field(astra, key).strip('"'), field(original, key).strip('"'))
-        self.assertIn("Run the checker only for a lint request", body(astra))
-        self.assertNotIn("Run the checker only for a lint request", body(original))
+        variant = body((SKILLS / "SimplifiedTechnicalEnglish/codex" / model / "SKILL.md").read_text())
+        variant = re.sub(r"\A# .*\n+", "", variant)
+        self.assertIn(variant, body(astra))
+        self.assertNotIn(variant, body(original))
 
     def test_claude_rules_reach_only_the_selected_model(self):
         origin, rules = ROOT / "runes/core/rules", self.source / "rules"
